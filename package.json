@@ -1,0 +1,55 @@
+{
+  "name": "sideeye",
+  "version": "0.2.0",
+  "description": "Decide which architecture, backend, and API patterns to use — and which to reject — with a skeptical staff-engineer lens. A skill for Claude Code and Codex, plus a standalone routing library.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Jammin (@justjammin)",
+  "homepage": "https://github.com/justjammin/sideeye#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/justjammin/sideeye.git"
+  },
+  "bugs": {
+    "url": "https://github.com/justjammin/sideeye/issues"
+  },
+  "bin": {
+    "sideeye": "bin/sideeye.mjs"
+  },
+  "exports": {
+    ".": "./scripts/routing.mjs",
+    "./catalog": "./skills/sideeye/references/catalog.json",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "bin/",
+    "scripts/",
+    "skills/",
+    ".claude-plugin/",
+    ".codex-plugin/",
+    "assets/sideeye-ascii.txt",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "node scripts/build-catalog.mjs",
+    "test": "node scripts/validate.mjs",
+    "prepublishOnly": "node scripts/validate.mjs"
+  },
+  "keywords": [
+    "claude-code",
+    "claude-code-skill",
+    "codex",
+    "agent-skill",
+    "code-review",
+    "design-review",
+    "architecture",
+    "pattern-selection",
+    "api-design",
+    "adr",
+    "staff-engineer"
+  ],
+  "engines": {
+    "node": ">=20.11"
+  }
+}

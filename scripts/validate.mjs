@@ -104,6 +104,35 @@ check("Claude and Codex manifests", () => {
   assert.ok(fs.readFileSync(skillPath,"utf8").startsWith("---\nname: sideeye\n"));
 });
 
+check("npm package", () => {
+  const pkg = JSON.parse(fs.readFileSync(path.join(root,"package.json"),"utf8"));
+  const claude = JSON.parse(fs.readFileSync(path.join(root,".claude-plugin","plugin.json"),"utf8"));
+  const codex = JSON.parse(fs.readFileSync(path.join(root,".codex-plugin","plugin.json"),"utf8"));
+
+  // Three manifests now carry a version. They are released together, so drift
+  // between them is always a mistake rather than a decision.
+  assert.equal(pkg.version, claude.version, "package.json and Claude manifest disagree on version");
+  assert.equal(pkg.version, codex.version, "package.json and Codex manifest disagree on version");
+  assert.equal(pkg.name, "sideeye");
+  assert.equal(pkg.type, "module", "scripts are ESM");
+
+  // Every path the package promises must exist, or `npm i -g sideeye` ships a
+  // broken bin and an unresolvable import.
+  const bin = path.join(root, pkg.bin.sideeye);
+  assert.ok(fs.existsSync(bin), `missing bin ${pkg.bin.sideeye}`);
+  assert.ok(fs.readFileSync(bin,"utf8").startsWith("#!/usr/bin/env node"), "bin needs a shebang");
+  for (const target of Object.values(pkg.exports)) {
+    assert.ok(fs.existsSync(path.join(root, target)), `missing export target ${target}`);
+  }
+  for (const entry of pkg.files) {
+    assert.ok(fs.existsSync(path.join(root, entry.replace(/\/$/,""))), `files[] lists missing ${entry}`);
+  }
+  // The skill is the product. Shipping the tarball without it would publish a
+  // package that installs nothing.
+  assert.ok(pkg.files.some(f => f.startsWith("skills")), "tarball must include skills/");
+  assert.ok(fs.existsSync(path.join(root,"LICENSE")), "LICENSE required by package.json license field");
+});
+
 check("routing fixtures", () => {
   const fixtures = JSON.parse(fs.readFileSync(path.join(root,"tests","routing-fixtures.json"),"utf8"));
   for (const fixture of fixtures) {

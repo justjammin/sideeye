@@ -1,11 +1,12 @@
 <p align="center">
-  <img src="assets/sideeye-1a-wordmark.png" alt="sideeye — a judgmental skill that looks to see if what you're implementing looks good." width="820">
+  <img src="https://raw.githubusercontent.com/justjammin/sideeye/main/assets/sideeye-1a-wordmark.png" alt="sideeye — a judgmental skill that looks to see if what you're implementing looks good." width="820">
 </p>
 
 <p align="center">
+  <a href="https://www.npmjs.com/package/sideeye"><img alt="npm" src="https://img.shields.io/npm/v/sideeye?style=flat-square&color=E8A33D&labelColor=141414"></a>
   <a href="#two-modes"><img alt="modes: SELECT and REVIEW" src="https://img.shields.io/badge/modes-SELECT%20%7C%20REVIEW-E8A33D?style=flat-square&labelColor=141414"></a>
   <a href="#catalog"><img alt="60 pattern cards" src="https://img.shields.io/badge/catalog-60%20cards-E8A33D?style=flat-square&labelColor=141414"></a>
-  <a href="#build-and-validate"><img alt="10 validation gates" src="https://img.shields.io/badge/gates-10%20passing-E8A33D?style=flat-square&labelColor=141414"></a>
+  <a href="#build-and-validate"><img alt="11 validation gates" src="https://img.shields.io/badge/gates-11%20passing-E8A33D?style=flat-square&labelColor=141414"></a>
   <a href="#install"><img alt="Claude Code and Codex" src="https://img.shields.io/badge/runs%20on-Claude%20Code%20%C2%B7%20Codex-E8A33D?style=flat-square&labelColor=141414"></a>
 </p>
 
@@ -144,29 +145,72 @@ When a review turns up nothing, it says so, then lists residual risks and testin
 
 ## Install
 
-Sideeye ships as a plugin for both hosts, from the same `skills/sideeye` directory.
+```bash
+npx sideeye install            # ~/.claude/skills/sideeye
+npx sideeye install project    # ./.claude/skills/sideeye
+npx sideeye install codex      # $CODEX_HOME/skills, else ~/.codex/skills
+npx sideeye install <path>     # anywhere you name
+```
 
-- Claude Code: add this directory as a local plugin, or copy `skills/sideeye` into `~/.claude/skills/sideeye`. For a single project, use `.claude/skills/sideeye`.
-- Codex: add this directory through the local plugin workflow, or copy `skills/sideeye` into a discovered skills directory. The Codex manifest ships a `defaultPrompt`.
+The installer copies `SKILL.md` and `references/` together, because a skill installed without `references/` loads nothing. It replaces `references/` wholesale — the catalogs are generated, and a stale card still loads — but leaves any other file in that directory alone, so notes you keep beside the skill survive a reinstall.
 
-Copy the `references/` directory along with `SKILL.md`. Every link in the skill is relative to it, and a skill installed without it loads nothing.
+Manual install works too: the same `skills/sideeye` directory serves both hosts.
+
+- **Claude Code** — add this repo as a local plugin, or copy `skills/sideeye` into `~/.claude/skills/sideeye`. For a single project, `.claude/skills/sideeye`.
+- **Codex** — add through the local plugin workflow, or copy `skills/sideeye` into a discovered skills directory. The Codex manifest ships a `defaultPrompt`.
+
+The npm tarball carries the skill, both plugin manifests, and the CLI, so one install covers every surface.
 
 ## Invoke
 
+In a host, describe the work. The skill routes on what you say — no command needed.
+
 ```text
-Use Sideeye to judge this ticket and diff.
+Use Sideeye to judge this ticket and diff.        → REVIEW
+Do I need a queue here, or is that overkill?      → SELECT
 ```
+
+From a terminal, to see where a request routes before spending a turn on it:
+
+```bash
+$ npx sideeye route "the approve button must not double-charge"
+mode        SELECT
+catalogs    data-messaging
+candidates  inbox-pattern
+```
+
+A request that matches nothing says so, which is itself an answer:
+
+```bash
+$ npx sideeye route "what colour should the login button be"
+mode        UNKNOWN
+catalogs    (none matched)
+```
+
+## Use the router as a library
+
+```js
+import { routeTicket } from "sideeye";
+
+routeTicket("a dependency timeout exhausts request workers");
+// { mode: "REVIEW", domains: ["architecture-resilience"],
+//   candidates: ["circuit-breaker", "bulkhead"], verdicts: {...} }
+```
+
+The full card set is importable as JSON at `sideeye/catalog`.
 
 ## Repository layout
 
 ```text
-skills/sideeye/SKILL.md              routing rules, workflow, output contract
+skills/sideeye/SKILL.md              modes, routing rules, workflow, output contracts
 skills/sideeye/references/           judge protocol, coverage index, 5 domain catalogs, diagrams, source notes
 scripts/catalog-data.mjs             the 60 cards and 69 occurrences (the only place to edit card prose)
 scripts/build-catalog.mjs            generates the domain catalogs, coverage index, and catalog.json
-scripts/routing.mjs                  signal to domain and candidate routing
-scripts/validate.mjs                 10 validation gates
+scripts/routing.mjs                  artifact and intent terms, domain and candidate routing, mode detection
+scripts/validate.mjs                 11 validation gates
 tests/routing-fixtures.json          routing cases asserted by the gates
+bin/sideeye.mjs                      CLI: install, route, where
+.claude-plugin/ .codex-plugin/       host manifests, versioned in lockstep with package.json
 ```
 
 Everything under `skills/sideeye/references/` is generated. Edit `scripts/catalog-data.mjs` and rebuild. Direct edits to the catalogs are overwritten on the next build.

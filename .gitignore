@@ -8,3 +8,7 @@ node_modules/
 
 # Local design notes, not shipped
 DESIGN-NOTES.md
+
+# npm build output
+*.tgz
+node_modules/
