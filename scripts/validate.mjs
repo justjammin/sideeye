@@ -104,6 +104,52 @@ check("Claude and Codex manifests", () => {
   assert.ok(fs.readFileSync(skillPath,"utf8").startsWith("---\nname: sideeye\n"));
 });
 
+check("commands and agents", () => {
+  const parseFrontmatter = file => {
+    const text = fs.readFileSync(file, "utf8");
+    assert.ok(text.startsWith("---\n"), `${path.basename(file)}: missing frontmatter`);
+    const end = text.indexOf("\n---", 4);
+    assert.ok(end > 0, `${path.basename(file)}: unterminated frontmatter`);
+    const block = text.slice(4, end);
+    const fields = Object.fromEntries(
+      block.split("\n").filter(Boolean).map(line => {
+        const i = line.indexOf(":");
+        return [line.slice(0, i).trim(), line.slice(i + 1).trim().replace(/^"|"$/g, "")];
+      })
+    );
+    return { fields, body: text.slice(end + 4) };
+  };
+
+  const commands = fs.readdirSync(path.join(root, "commands")).filter(n => n.endsWith(".md"));
+  assert.deepEqual(commands.sort(), ["review.md", "select.md"], "one command per mode");
+
+  for (const name of commands) {
+    const { fields, body } = parseFrontmatter(path.join(root, "commands", name));
+    assert.ok(fields.description, `${name}: needs a description`);
+    assert.ok(body.includes("$ARGUMENTS"), `${name}: must forward $ARGUMENTS`);
+    // Commands pin the mode; that is their entire reason to exist. If one stopped
+    // naming its mode it would be a slower way to do what the skill already does.
+    const mode = name === "select.md" ? "SELECT" : "REVIEW";
+    assert.ok(body.includes(`**${mode}**`), `${name}: must pin ${mode} mode`);
+    // Deliberately thin: they defer to SKILL.md rather than restating it, so the
+    // two cannot drift. A command that grows its own workflow is the drift.
+    assert.ok(body.includes("SKILL.md"), `${name}: must defer to SKILL.md`);
+    assert.ok(body.length < 1600, `${name}: too long — commands defer, they do not restate`);
+  }
+
+  const agents = fs.readdirSync(path.join(root, "agents")).filter(n => n.endsWith(".md"));
+  assert.deepEqual(agents, ["sideeye-reviewer.md"]);
+  const agent = parseFrontmatter(path.join(root, "agents", "sideeye-reviewer.md"));
+  assert.equal(agent.fields.name, "sideeye-reviewer");
+  assert.ok(agent.fields.description.length > 80, "agent description must say when NOT to use it");
+  // Read-only by construction. A reviewer that can edit is a different job, and
+  // one that silently fixes what it finds destroys the review.
+  assert.ok(!/Write|Edit|NotebookEdit/.test(agent.fields.tools), "reviewer must not have write tools");
+  // Calibration is global state. A subagent that re-derives it silently reproduces
+  // exactly the failure Step 0 exists to prevent.
+  assert.ok(/calibration is given to you/i.test(agent.body), "agent must not invent calibration");
+});
+
 check("npm package", () => {
   const pkg = JSON.parse(fs.readFileSync(path.join(root,"package.json"),"utf8"));
   const claude = JSON.parse(fs.readFileSync(path.join(root,".claude-plugin","plugin.json"),"utf8"));

@@ -6,7 +6,7 @@
   <a href="https://www.npmjs.com/package/sideeye"><img alt="npm" src="https://img.shields.io/npm/v/sideeye?style=flat-square&color=E8A33D&labelColor=141414"></a>
   <a href="#two-modes"><img alt="modes: SELECT and REVIEW" src="https://img.shields.io/badge/modes-SELECT%20%7C%20REVIEW-E8A33D?style=flat-square&labelColor=141414"></a>
   <a href="#catalog"><img alt="60 pattern cards" src="https://img.shields.io/badge/catalog-60%20cards-E8A33D?style=flat-square&labelColor=141414"></a>
-  <a href="#build-and-validate"><img alt="11 validation gates" src="https://img.shields.io/badge/gates-11%20passing-E8A33D?style=flat-square&labelColor=141414"></a>
+  <a href="#build-and-validate"><img alt="12 validation gates" src="https://img.shields.io/badge/gates-12%20passing-E8A33D?style=flat-square&labelColor=141414"></a>
   <a href="#install"><img alt="Claude Code and Codex" src="https://img.shields.io/badge/runs%20on-Claude%20Code%20%C2%B7%20Codex-E8A33D?style=flat-square&labelColor=141414"></a>
 </p>
 
@@ -170,6 +170,25 @@ Use Sideeye to judge this ticket and diff.        → REVIEW
 Do I need a queue here, or is that overkill?      → SELECT
 ```
 
+Installed as a plugin, two commands pin the mode instead of inferring it:
+
+```text
+/sideeye:select  a webhook receiver that must not process an event twice
+/sideeye:review  #482
+```
+
+Both are deliberately thin. They name the mode, point at `SKILL.md`, and re-state only the steps most often skipped — Step 0 calibration, and filling in the rejections. They do not restate the workflow, so they cannot drift from it.
+
+### The reviewer subagent
+
+`sideeye-reviewer` runs a REVIEW in its own context and returns only the findings. Use it when a change spans enough files that reading them would crowd the main conversation — roughly 10+ files or 500+ changed lines.
+
+It is read-only by construction: no write tools. A reviewer that can edit is a different job, and one that quietly fixes what it finds destroys the review.
+
+Hand it the calibration. Traffic, clients, teams, SLO, on-call, blast radius — the agent uses what it is given, and if it has to infer any of it, it says which parts and lowers its confidence. It never substitutes a default silently, because a prototype judged by production standards produces findings that are confidently wrong.
+
+For a small diff, or for choosing patterns before anything exists, run the skill inline. The subagent isolates noisy reads; it is not a second opinion.
+
 From a terminal, to see where a request routes before spending a turn on it:
 
 ```bash
@@ -207,8 +226,10 @@ skills/sideeye/references/           judge protocol, coverage index, 5 domain ca
 scripts/catalog-data.mjs             the 60 cards and 69 occurrences (the only place to edit card prose)
 scripts/build-catalog.mjs            generates the domain catalogs, coverage index, and catalog.json
 scripts/routing.mjs                  artifact and intent terms, domain and candidate routing, mode detection
-scripts/validate.mjs                 11 validation gates
+scripts/validate.mjs                 12 validation gates
 tests/routing-fixtures.json          routing cases asserted by the gates
+commands/select.md commands/review.md  slash commands that pin the mode
+agents/sideeye-reviewer.md           read-only REVIEW subagent for large diffs
 bin/sideeye.mjs                      CLI: install, route, where
 .claude-plugin/ .codex-plugin/       host manifests, versioned in lockstep with package.json
 ```

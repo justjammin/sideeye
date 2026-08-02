@@ -25,6 +25,8 @@
     "bin/",
     "scripts/",
     "skills/",
+    "commands/",
+    "agents/",
     ".claude-plugin/",
     ".codex-plugin/",
     "assets/sideeye-ascii.txt",
