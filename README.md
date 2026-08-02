@@ -1,18 +1,13 @@
-```text
-     .---------------------------------.
-    /   \\\\                 ////       \
-    |                                   |
-    |    __________      .-''''''-.     |
-    |    |     (o)|      |     (o)|     |
-    |    '--------'      '--------'     |
-    |                                   |
-    |              .------.             |
-    |              '.____.'             |
-    \                                   /
-     '---------------------------------'
+<p align="center">
+  <img src="assets/sideeye-1a-wordmark.png" alt="sideeye — a judgmental skill that looks to see if what you're implementing looks good." width="820">
+</p>
 
-              s i d e e y e
-```
+<p align="center">
+  <a href="#two-modes"><img alt="modes: SELECT and REVIEW" src="https://img.shields.io/badge/modes-SELECT%20%7C%20REVIEW-E8A33D?style=flat-square&labelColor=141414"></a>
+  <a href="#catalog"><img alt="60 pattern cards" src="https://img.shields.io/badge/catalog-60%20cards-E8A33D?style=flat-square&labelColor=141414"></a>
+  <a href="#build-and-validate"><img alt="10 validation gates" src="https://img.shields.io/badge/gates-10%20passing-E8A33D?style=flat-square&labelColor=141414"></a>
+  <a href="#install"><img alt="Claude Code and Codex" src="https://img.shields.io/badge/runs%20on-Claude%20Code%20%C2%B7%20Codex-E8A33D?style=flat-square&labelColor=141414"></a>
+</p>
 
 # Sideeye
 

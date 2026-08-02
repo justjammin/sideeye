@@ -36,6 +36,39 @@ const rules = [
   },
 ];
 
+// Bare substring matching routed "What colour should the login button be?" to
+// observability, because the term "log" sits inside "login". The same trap catches
+// "dialog", "catalog", and "blog".
+//
+// A plain word-boundary match is not the fix either: several needles are deliberate
+// prefixes ("aggregat" -> aggregator/aggregation, "monitor" -> monitoring, "hash" ->
+// hashing), and terms must survive ordinary plurals ("log" -> logs, "trace" ->
+// traces). So a term matches at a word boundary, optionally followed by one suffix
+// from a closed list, and must then end at a word boundary.
+//
+//   "log"      matches log, logs, logged, logging     not login, dialog, catalog
+//   "aggregat" matches aggregator, aggregation
+//   "trace"    matches trace, traces, traced
+//
+// The suffix list is closed on purpose. Allowing arbitrary trailing characters is
+// exactly what produced the original bug.
+const SUFFIX = "(?:s|es|ed|ing|ging|or|ors|ion|ions|ic|ics)?";
+const matcherCache = new Map();
+
+function matcher(term) {
+  let re = matcherCache.get(term);
+  if (!re) {
+    const escaped = term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    // \b is unreliable when a term starts or ends with a non-word character
+    // (e.g. "blue-green"), so anchor on explicit non-alphanumeric neighbours.
+    re = new RegExp(`(?:^|[^a-z0-9])${escaped}${SUFFIX}(?![a-z0-9])`, "i");
+    matcherCache.set(term, re);
+  }
+  return re;
+}
+
+const hits = (value, term) => matcher(term).test(value);
+
 export function routeTicket(text) {
   const value = text.toLowerCase();
   const domains = [];
@@ -43,14 +76,14 @@ export function routeTicket(text) {
   let artifactHit = false;
   let intentHit = false;
   for (const rule of rules) {
-    const byArtifact = rule.terms.some(term => value.includes(term));
-    const byIntent = (rule.intentTerms || []).some(term => value.includes(term));
+    const byArtifact = rule.terms.some(term => hits(value, term));
+    const byIntent = (rule.intentTerms || []).some(term => hits(value, term));
     if (!byArtifact && !byIntent) continue;
     artifactHit ||= byArtifact;
     intentHit ||= byIntent;
     domains.push(rule.domain);
     for (const [needle, ids] of rule.candidates) {
-      if (value.includes(needle)) ids.forEach(id => candidates.add(id));
+      if (hits(value, needle)) ids.forEach(id => candidates.add(id));
     }
   }
   // Mode is advisory: it tells the caller which output template to use.

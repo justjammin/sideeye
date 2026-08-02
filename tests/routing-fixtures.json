@@ -80,5 +80,38 @@
     "domains": ["architecture-resilience"],
     "candidates": ["circuit-breaker"],
     "mode": "REVIEW"
+  },
+
+  {
+    "name": "no match: login is not a log",
+    "ticket": "What colour should the login button be?",
+    "domains": [],
+    "mode": "UNKNOWN"
+  },
+  {
+    "name": "no match: dialog, catalog, blog are not logs",
+    "ticket": "The dialog opens a catalog page linked from our blog.",
+    "domains": [],
+    "mode": "UNKNOWN"
+  },
+  {
+    "name": "no match: unrelated prose stays unrouted",
+    "ticket": "Rename the marketing copy on the pricing page.",
+    "domains": [],
+    "mode": "UNKNOWN"
+  },
+  {
+    "name": "plurals and inflections still match",
+    "ticket": "Ship structured logs, latency metrics, and request traces.",
+    "domains": ["observability-operations"],
+    "candidates": ["structured-logging", "centralized-logs", "distributed-tracing"],
+    "mode": "REVIEW"
+  },
+  {
+    "name": "deliberate prefix needles survive",
+    "ticket": "An aggregator fans out, and monitoring uses consistent hashing.",
+    "domains": ["architecture-resilience", "infrastructure-delivery", "observability-operations"],
+    "candidates": ["aggregator", "consistent-hashing", "synthetic-monitoring"],
+    "mode": "REVIEW"
   }
 ]
