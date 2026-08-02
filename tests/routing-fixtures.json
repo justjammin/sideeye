@@ -1,0 +1,84 @@
+[
+  {
+    "name": "dual database and event write",
+    "ticket": "The request performs a database dual write and must publish event data.",
+    "domains": ["data-messaging"],
+    "candidates": ["transactional-outbox", "inbox-pattern"],
+    "mode": "REVIEW"
+  },
+  {
+    "name": "small CRUD rejects CQRS and event sourcing",
+    "ticket": "Add CQRS and Event Sourcing to this small CRUD service.",
+    "domains": ["data-messaging"],
+    "verdicts": {"cqrs": "Reject", "event-sourcing": "Reject"},
+    "mode": "REVIEW"
+  },
+  {
+    "name": "dependency timeout",
+    "ticket": "A dependency timeout exhausts request workers.",
+    "domains": ["architecture-resilience"],
+    "candidates": ["circuit-breaker", "bulkhead"],
+    "mode": "REVIEW"
+  },
+  {
+    "name": "OOP refactor only",
+    "ticket": "Refactor OOP classes and interfaces using SOLID.",
+    "domains": ["object-design"],
+    "mode": "REVIEW"
+  },
+  {
+    "name": "incident debugging",
+    "ticket": "Production incident debugging needs logs, metrics, and traces.",
+    "domains": ["observability-operations"],
+    "mode": "REVIEW"
+  },
+  {
+    "name": "SELECT: double-click must not charge twice",
+    "ticket": "The approve button must not double-charge if someone clicks it twice.",
+    "domains": ["data-messaging"],
+    "candidates": ["inbox-pattern"],
+    "mode": "SELECT"
+  },
+  {
+    "name": "SELECT: unbuilt background work",
+    "ticket": "I need to run this as a background job somewhere.",
+    "domains": ["data-messaging"],
+    "candidates": ["work-queue"],
+    "mode": "SELECT"
+  },
+  {
+    "name": "SELECT: calling an unreliable upstream",
+    "ticket": "We are calling a flaky service and I do not know how to handle it.",
+    "domains": ["architecture-resilience"],
+    "candidates": ["circuit-breaker"],
+    "mode": "SELECT"
+  },
+  {
+    "name": "SELECT: observability planned before code exists",
+    "ticket": "Before I build this, what should i measure and when should it page me?",
+    "domains": ["observability-operations"],
+    "candidates": ["four-golden-signals", "red-method", "symptom-alerts"],
+    "mode": "SELECT"
+  },
+  {
+    "name": "SELECT: too many optional constructor arguments",
+    "ticket": "This has too many optional settings to pass in.",
+    "domains": ["object-design"],
+    "candidates": ["builder"],
+    "mode": "SELECT"
+  },
+  {
+    "name": "SELECT: deploy without downtime",
+    "ticket": "I want to ship without downtime.",
+    "domains": ["infrastructure-delivery"],
+    "candidates": ["blue-green-deployment"],
+    "mode": "SELECT"
+  },
+  {
+    "name": "artifact vocabulary wins the mode tie",
+    "ticket": "The diff adds a circuit breaker because we are calling a flaky service.",
+    "domains": ["architecture-resilience"],
+    "candidates": ["circuit-breaker"],
+    "mode": "REVIEW"
+  }
+]

@@ -1,0 +1,17 @@
+{
+  "name": "sideeye",
+  "version": "0.2.0",
+  "description": "Picks the architecture, backend, and API patterns worth using — and records the ones worth rejecting — with a skeptical staff-engineer lens. SELECT mode for design decisions, REVIEW mode for tickets, plans, and diffs.",
+  "author": {
+    "name": "Jammin"
+  },
+  "keywords": [
+    "code-review",
+    "architecture",
+    "pattern-selection",
+    "api-design",
+    "design-review",
+    "ticket-refinement",
+    "reliability"
+  ]
+}

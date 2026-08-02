@@ -1,0 +1,10 @@
+.DS_Store
+node_modules/
+*.log
+
+# Local agent scratch — not part of the plugin
+.promper/
+.claude/settings.local.json
+
+# Local design notes, not shipped
+DESIGN-NOTES.md

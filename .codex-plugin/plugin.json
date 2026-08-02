@@ -1,0 +1,24 @@
+{
+  "name": "sideeye",
+  "version": "0.2.0",
+  "description": "Decides which architecture, backend, and API patterns to use — and which to reject — then holds that decision to evidence. Works before code exists (SELECT) and after (REVIEW).",
+  "author": {
+    "name": "Jammin"
+  },
+  "interface": {
+    "displayName": "Sideeye",
+    "shortDescription": "Skeptical pattern selection and code review",
+    "longDescription": "Sideeye runs in two modes over one catalog of 60 architecture and design patterns. SELECT, when nothing is built yet, answers \"which pattern fits here\" by starting from the pressure a pattern requires. REVIEW, when an artifact exists, attacks the proposal with code, runtime evidence, and operational limits. Both modes reject patterns whose justifying pressure is absent, and record each rejection with the missing evidence named so a later reader can tell a deliberate omission from an accidental one.",
+    "developerName": "Jammin",
+    "category": "Developer Tools",
+    "capabilities": [
+      "Pattern selection",
+      "API and schema design",
+      "Code review",
+      "Ticket refinement",
+      "Architecture critique",
+      "Reliability review"
+    ],
+    "defaultPrompt": "Use Sideeye on this. If it is already built, review it: question the assumptions, find realistic failure modes, and name the smallest fix the evidence supports. If it is not built yet, tell me which patterns the observed pressure actually selects, which to reject, and what evidence would change each verdict."
+  }
+}
